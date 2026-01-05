@@ -947,6 +947,8 @@ code {
   padding: 10px 12px;
   font-size: 0.95rem;
   color: var(--ink);
+  margin: 0;
+  white-space: pre-wrap;
 }
 
 [data-theme="dark"] .hero-install-code {

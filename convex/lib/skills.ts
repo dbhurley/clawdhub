@@ -1,6 +1,7 @@
 import {
   type ClawdisSkillMetadata,
   ClawdisSkillMetadataSchema,
+  type NixPluginSpec,
   isTextContentType,
   parseArk,
   type SkillInstallSpec,
@@ -39,11 +40,14 @@ export function parseClawdisMetadata(frontmatter: ParsedSkillFrontmatter) {
   const raw = getFrontmatterValue(frontmatter, 'metadata')
   if (!raw) return undefined
   try {
-    const parsed = JSON.parse(raw) as { clawdis?: unknown }
+    const parsed = JSON.parse(raw) as { clawdis?: unknown; clawdbot?: unknown }
     if (!parsed || typeof parsed !== 'object') return undefined
+    const clawdbot = (parsed as { clawdbot?: unknown }).clawdbot
     const clawdis = (parsed as { clawdis?: unknown }).clawdis
-    if (!clawdis || typeof clawdis !== 'object') return undefined
-    const clawdisObj = clawdis as Record<string, unknown>
+    const metadataSource =
+      clawdbot && typeof clawdbot === 'object' ? clawdbot : clawdis
+    if (!metadataSource || typeof metadataSource !== 'object') return undefined
+    const clawdisObj = metadataSource as Record<string, unknown>
     const requiresRaw =
       typeof clawdisObj.requires === 'object' && clawdisObj.requires !== null
         ? (clawdisObj.requires as Record<string, unknown>)
@@ -77,6 +81,8 @@ export function parseClawdisMetadata(frontmatter: ParsedSkillFrontmatter) {
     }
 
     if (install.length > 0) metadata.install = install
+    const nix = parseNixPluginSpec(clawdisObj.nix)
+    if (nix) metadata.nix = nix
 
     return parseArk(ClawdisSkillMetadataSchema, metadata, 'Clawdis metadata')
   } catch {
@@ -178,6 +184,18 @@ function parseInstallSpec(input: unknown): SkillInstallSpec | undefined {
   if (typeof raw.tap === 'string') spec.tap = raw.tap
   if (typeof raw.package === 'string') spec.package = raw.package
   if (typeof raw.module === 'string') spec.module = raw.module
+  return spec
+}
+
+function parseNixPluginSpec(input: unknown): NixPluginSpec | undefined {
+  if (!input || typeof input !== 'object') return undefined
+  const raw = input as Record<string, unknown>
+  if (typeof raw.plugin !== 'string') return undefined
+  const plugin = raw.plugin.trim()
+  if (!plugin) return undefined
+  const systems = normalizeStringList(raw.systems)
+  const spec: NixPluginSpec = { plugin }
+  if (systems.length > 0) spec.systems = systems
   return spec
 }
 

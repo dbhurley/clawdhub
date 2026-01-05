@@ -79,6 +79,9 @@ export function SkillDetailPage({
   const osLabels = useMemo(() => formatOsList(clawdis?.os), [clawdis?.os])
   const requirements = clawdis?.requires
   const installSpecs = clawdis?.install ?? []
+  const nixPlugin = clawdis?.nix?.plugin
+  const nixSystems = clawdis?.nix?.systems ?? []
+  const nixSnippet = nixPlugin ? formatNixInstallSnippet(nixPlugin) : null
   const readmeContent = useMemo(() => {
     if (!readme) return null
     return stripFrontmatter(readme)
@@ -311,6 +314,24 @@ export function SkillDetailPage({
                   })}
                 </div>
               ) : null}
+              {nixSnippet ? (
+                <div style={{ display: 'grid', gap: 10, marginTop: 16 }}>
+                  <div className="section-subtitle" style={{ margin: 0 }}>
+                    Nix plugin
+                  </div>
+                  <div className="stat" style={{ alignItems: 'flex-start' }}>
+                    <div>
+                      <strong>nix-clawdbot</strong>
+                      {nixSystems.length ? (
+                        <div style={{ color: 'var(--ink-soft)', fontSize: '0.85rem' }}>
+                          Systems: {nixSystems.join(', ')}
+                        </div>
+                      ) : null}
+                      <pre className="hero-install-code">{nixSnippet}</pre>
+                    </div>
+                  </div>
+                </div>
+              ) : null}
             </div>
           ) : null}
           <div className="card">
@@ -444,4 +465,8 @@ function formatInstallCommand(spec: SkillInstallSpec) {
     return `uv tool install ${spec.package}`
   }
   return null
+}
+
+function formatNixInstallSnippet(plugin: string) {
+  return `programs.clawdbot.plugins = [\n  { source = "${plugin}"; }\n];`
 }

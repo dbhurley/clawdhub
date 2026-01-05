@@ -109,6 +109,12 @@ export const SkillInstallSpecSchema = type({
 })
 export type SkillInstallSpec = (typeof SkillInstallSpecSchema)[inferred]
 
+export const NixPluginSpecSchema = type({
+  plugin: 'string',
+  systems: 'string[]?',
+})
+export type NixPluginSpec = (typeof NixPluginSpecSchema)[inferred]
+
 export const ClawdisRequiresSchema = type({
   bins: 'string[]?',
   anyBins: 'string[]?',
@@ -126,5 +132,6 @@ export const ClawdisSkillMetadataSchema = type({
   os: 'string[]?',
   requires: ClawdisRequiresSchema.optional(),
   install: SkillInstallSpecSchema.array().optional(),
+  nix: NixPluginSpecSchema.optional(),
 })
 export type ClawdisSkillMetadata = (typeof ClawdisSkillMetadataSchema)[inferred]

@@ -103,6 +103,11 @@ export declare const SkillInstallSpecSchema: import("arktype/internal/variants/o
     module?: string | undefined;
 }, {}>;
 export type SkillInstallSpec = (typeof SkillInstallSpecSchema)[inferred];
+export declare const NixPluginSpecSchema: import("arktype/internal/variants/object.ts").ObjectType<{
+    plugin: string;
+    systems?: string[] | undefined;
+}, {}>;
+export type NixPluginSpec = (typeof NixPluginSpecSchema)[inferred];
 export declare const ClawdisRequiresSchema: import("arktype/internal/variants/object.ts").ObjectType<{
     bins?: string[] | undefined;
     anyBins?: string[] | undefined;
@@ -133,5 +138,9 @@ export declare const ClawdisSkillMetadataSchema: import("arktype/internal/varian
         package?: string | undefined;
         module?: string | undefined;
     }[] | undefined;
+    nix?: {
+        plugin: string;
+        systems?: string[] | undefined;
+    } | undefined;
 }, {}>;
 export type ClawdisSkillMetadata = (typeof ClawdisSkillMetadataSchema)[inferred];

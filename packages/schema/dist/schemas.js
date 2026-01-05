@@ -86,6 +86,10 @@ export const SkillInstallSpecSchema = type({
     package: 'string?',
     module: 'string?',
 });
+export const NixPluginSpecSchema = type({
+    plugin: 'string',
+    systems: 'string[]?',
+});
 export const ClawdisRequiresSchema = type({
     bins: 'string[]?',
     anyBins: 'string[]?',
@@ -101,5 +105,6 @@ export const ClawdisSkillMetadataSchema = type({
     os: 'string[]?',
     requires: ClawdisRequiresSchema.optional(),
     install: SkillInstallSpecSchema.array().optional(),
+    nix: NixPluginSpecSchema.optional(),
 });
 //# sourceMappingURL=schemas.js.map
